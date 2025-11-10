@@ -27,8 +27,9 @@ const DomainBar: React.FC<DomainBarProps> = ({ name, type, content }) => {
   const [Status, setStatus] = useState<boolean>();
 
   useEffect(() => {
-    handleButtonClick().then(r => null);
-  });
+    handleButtonClick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleButtonClick() {
     try {

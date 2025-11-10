@@ -18,13 +18,31 @@ const Sidebar = () => {
     const [needApi, setNeedApi] = useState<boolean>(false);
 
     const GetDomainList = async () => {
-        const data = await fetch("/api/zones")
-        setDomainList(await data.json());
-        setLoading(false);
+        try {
+            const response = await fetch("/api/zones");
+            const data = await response.json();
+
+            if (!response.ok) {
+                console.error('Failed to fetch domains:', data);
+                setNeedApi(true);
+                setDomainList([]);
+            } else if (Array.isArray(data)) {
+                setDomainList(data);
+            } else {
+                setNeedApi(true);
+                setDomainList([]);
+            }
+        } catch (error) {
+            console.error('Error fetching domain list:', error);
+            setNeedApi(true);
+            setDomainList([]);
+        } finally {
+            setLoading(false);
+        }
     };
 
     useEffect(() => {
-        GetDomainList().then(r => null);
+        GetDomainList();
     }, []);
     return (
         <div>
@@ -39,10 +57,10 @@ const Sidebar = () => {
                         >
                             <div>Please Check Api Key</div>
                         </div>
-                    ) : Array.isArray(DomainList) ? (
+                    ) : Array.isArray(DomainList) && DomainList.length > 0 ? (
                         DomainList.map((data) => (
                             <Link key={data.id} href={`/domain/${data.id}/`}>
-                                <SidebarItem key={data.id} text={data.name} did={data.id}/>
+                                <SidebarItem text={data.name}/>
                             </Link>
                         ))
                     ) : (

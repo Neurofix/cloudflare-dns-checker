@@ -3,7 +3,6 @@ import { RiPagesLine } from "react-icons/ri";
 
 interface SidebarItemPorpos {
   text: string;
-  did?:string;
 }
 
 const SidebarItem: React.FC<SidebarItemPorpos> = ({ text }) => {
