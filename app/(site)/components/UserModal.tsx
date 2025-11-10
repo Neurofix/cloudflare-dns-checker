@@ -18,15 +18,27 @@ const UserModal: React.FC<ModalProps> = ({OnClick}) => {
             return alert("API Token is empty")
         }
 
-        await fetch("/api/save/" + apiKey)
-            .then(async (result) => {
-                const data = await result.json()
-                alert(data.result)
-                location.href = "/";
-            })
-            .catch(async () => {
-                alert('[fail] try again');
+        try {
+            const response = await fetch("/api/save", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ apiKey }),
             });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert(data.result);
+                location.href = "/";
+            } else {
+                alert(`[fail] ${data.message || 'try again'}`);
+            }
+        } catch (error) {
+            console.error('Error saving API key:', error);
+            alert('[fail] try again');
+        }
     };
 
     return (
